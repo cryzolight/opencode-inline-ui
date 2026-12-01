@@ -6,7 +6,7 @@ for (const locale of Object.values(translations)) {
   assert.match(locale["task.completed"], /\{\{completed\}\}/)
   assert.match(locale["task.completed"], /\{\{total\}\}/)
 }
-import { parseComparison, parseMetric, parseNotice, parseProgress, parseTaskList } from "../src/schema.ts"
+import { parseComparison, parseMetric, parseNotice, parseProgress, parseTaskList, parseBarChart, parseValidation } from "../src/schema.ts"
 
 assert.equal(parseProgress('{"label":"x","value":72}')?.items[0]?.value, 72)
 assert.equal(parseProgress('{"items":[{"label":"x","value":2,"max":4}]}')?.items[0]?.value, 2)
@@ -44,4 +44,18 @@ assert.equal(parseComparison('{"label":"Count","before":"","after":2}'), undefin
 assert.equal(parseComparison('{'), undefined)
 assert.equal(parseComparison(JSON.stringify({ label: "x", before: "<script>x</script>", after: "y" }))?.before, "<script>x</script>")
 assert.equal((parseComparison(JSON.stringify({ label: "x", before: "y".repeat(300), after: "z" }))?.before as string).length, 240)
+assert.deepEqual(parseBarChart('{"title":"Tests","unit":"%","items":[{"label":"Passed","value":82},{"label":"Skipped","value":18}]}')?.max, 100)
+assert.equal(parseBarChart('{"unit":"%","items":[{"label":"too high","value":101}]}'), undefined)
+assert.equal(parseBarChart('{"unit":"%","max":200,"items":[{"label":"ok","value":150}]}')?.max, 200)
+assert.equal(parseBarChart('{"items":[{"label":"other unit","value":150}]}')?.items[0]?.value, 150)
+assert.equal(parseBarChart('{"max":0,"items":[]}'), undefined)
+assert.equal(parseBarChart('{"items":[{"label":"Tests","value":-1}]}'), undefined)
+assert.deepEqual(parseValidation('{"title":"Checks","status":"warning","items":[{"label":"Typecheck","status":"passed"},{"label":"Tests","status":"failed","message":"One test failed"}]}')?.items?.map((item) => item.status), ["passed", "failed"])
+assert.equal(parseValidation('{"status":"invalid"}'), undefined)
+assert.equal(parseProgress('{"items":[{"label":"Interface","value":72,"max":100}]}')?.items[0]?.value, 72)
+assert.equal(parseTaskList('{"title":"Tasks","items":[{"label":"Design","status":"done"},{"label":"Tests","status":"in_progress"},{"label":"Release","status":"pending"}]}')?.items.length, 3)
+assert.equal(parseMetric('{"label":"Readiness","value":"72%","trend":"up"}')?.value, "72%")
+assert.equal(parseNotice('{"title":"Restart needed","message":"Restart the application to apply changes.","kind":"info"}')?.kind, "info")
+assert.equal(parseComparison('{"label":"Build time","before":"12 s","after":"8 s"}')?.after, "8 s")
+assert.equal(parseBarChart('{"max":10,"items":[{"label":"Tests","value":11}]}'), undefined)
 console.log("schema tests passed")

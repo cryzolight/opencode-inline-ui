@@ -1,11 +1,12 @@
 import { For, Show } from "solid-js"
 import { CodeBlock, Plugin, Style } from "@opencode/plugin/gui"
-import { parseComparison, parseMetric, parseNotice, parseProgress, parseTaskList } from "./schema.ts"
+import { parseComparison, parseMetric, parseNotice, parseProgress, parseTaskList, parseBarChart, parseValidation } from "./schema.ts"
 import { Progress } from "./components/Progress.tsx"
 import { TaskList } from "./components/TaskList.tsx"
 import { Metric } from "./components/Metric.tsx"
 import { Notice } from "./components/Notice.tsx"
 import { Comparison } from "./components/Comparison.tsx"
+import { BarChart, Validation } from "./components/NewFormats.tsx"
 import styles from "virtual:inline-ui-css"
 import { translations } from "./translations.ts"
 
@@ -18,5 +19,7 @@ export default Plugin.define({
     ctx.add(CodeBlock, { languages: ["metric"], render: ({ code }) => { const data = parseMetric(code); return data ? <Metric data={data} t={ctx.t} /> : undefined } })
     ctx.add(CodeBlock, { languages: ["notice"], render: ({ code }) => { const data = parseNotice(code); return data ? <Notice data={data} t={ctx.t} /> : undefined } })
     ctx.add(CodeBlock, { languages: ["comparison"], render: ({ code }) => { const data = parseComparison(code); return data ? <Comparison data={data} t={ctx.t} /> : undefined } })
+    ctx.add(CodeBlock, { languages: ["bar-chart"], render: ({ code }) => { const data = parseBarChart(code); return data ? <BarChart data={data} /> : undefined } })
+    ctx.add(CodeBlock, { languages: ["validation"], render: ({ code }) => { const data = parseValidation(code); return data ? <Validation data={data} t={ctx.t} /> : undefined } })
   },
 })

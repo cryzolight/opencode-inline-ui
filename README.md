@@ -6,7 +6,7 @@ An OpenCode Desktop plugin that displays progress, tasks, metrics, notices, and 
 
 ## What it does
 
-The plugin supports five formats: `progress`, `task-list`, `metric`, `notice`, and `comparison`. If a block contains invalid data, it remains a regular code block.
+The plugin supports seven formats: `progress`, `task-list`, `metric`, `notice`, `comparison`, `bar-chart`, `validation`. If a block contains invalid data, it remains a regular code block.
 
 Card content is displayed as text: HTML and JavaScript are not executed. The plugin does not create HTML files, make network requests, or store user data. Task list checkboxes are visual indicators and cannot be clicked.
 
@@ -100,39 +100,51 @@ Available `kind` values are `info` (the default), `warning`, and `error`.
 
 The `before` and `after` values can be strings or numbers.
 
-## Local installation
+### bar-chart
 
-From the plugin folder, run `npm install` and then `npm run build`. For development, use `npm run build:watch`.
+![bar-chart example](docs/images/7.png)
 
-Add the plugin folder path to the `plugins` array in your OpenCode configuration, keeping your other settings intact:
-
-```jsonc
-{
-  "$schema": "https://opencode.ai/config.json",
-  "plugins": ["C:/path/to/opencode-inline-ui"]
-}
+```bar-chart
+{"title":"Tests","unit":"%","max":100,"items":[{"label":"Passed","value":82},{"label":"Skipped","value":18}]}
 ```
 
-To make cards available in all Desktop windows, add the plugin to the global `opencode.json(c)`. Keep your other settings intact when editing the file. The interface and server instructions were tested with a test installation in Desktop 2.4.3. The GUI API is experimental and may change in future OpenCode versions.
+### validation
 
-Limits: up to 100 list items, 100,000 JSON characters, and 240 characters per text field. Progress values are clamped between 0 and a positive `max` (100 by default). The `trend` values are `up`, `down`, and `neutral`.
+![validation example](docs/images/8.png)
 
-The SDK is a development dependency and an optional peer dependency: in the tested package installation, OpenCode supplied the required modules. Local development uses overrides for `glob` and `minimatch`; these do not change Desktop's dependencies or apply to other projects. Compatibility of the forced updates has not been fully verified.
+```validation
+{"title":"Checks","status":"warning","items":[{"label":"Typecheck","status":"passed"},{"label":"Tests","status":"failed","message":"One test failed"}]}
+```
 
-## Verification
+## Install from npm
 
-- Run `npm run typecheck`.
-- Run `npm test`.
-- Run `npm run build`.
-- Manually send messages using all five formats.
-- Check that invalid JSON appears as regular code.
-- Pass `<script>` and HTML in text fields and check that they appear as text.
-- Check the light and dark themes and a window width of 125%.
+Add the package to the `plugins` array in your OpenCode configuration, keeping your other settings intact:
 
-If the plugin does not load, check the folder path, `package.json`, `exports`, `dist/gui-experimental.cjs`, the OpenCode logs, and Settings > Extensions > Plugins. If JSON appears as code, check the format name after the opening three backticks, the closing backticks, and the plugin build. While a response is being generated, OpenCode displays code until the block closes.
+```jsonc
+{ "plugins": ["opencode-inline-ui"] }
+```
 
-Cards accept only the specified fields; arbitrary HTML is not supported.
+Restart OpenCode Desktop. Installation by package name has not yet been verified in Desktop.
+
+## Local installation
+
+From the plugin folder, run `npm install` and then `npm run build`. For development, use `npm run build:watch`. Add the plugin folder path to the `plugins` array, keeping your other settings intact:
+
+```jsonc
+{ "plugins": ["C:/path/to/opencode-inline-ui"] }
+```
+
+Use the global `opencode.json(c)` to make cards available in all Desktop windows. The local installation was tested in Desktop 2.4.3; the experimental GUI API may change.
+
+## Limits and verification
+
+Lists accept up to 100 items, JSON up to 100,000 characters, and text fields up to 240 characters. Progress is clamped between 0 and a positive `max` (default 100). A bar chart with unit `%` defaults to a maximum of 100; values must not exceed the maximum. Other bar charts scale to their largest value unless `max` is supplied. Validation statuses are `passed`, `warning`, and `failed`.
+
+Run `npm run typecheck`, `npm test`, and `npm run build`. Manually check all seven formats, invalid JSON fallback, HTML rendered as text, both themes, and narrow windows. If the plugin does not load, check the plugin path, exports, build, OpenCode logs, and Settings > Extensions > Plugins. While a response is being generated, OpenCode displays code until the block closes.
+
+The SDK is a development dependency and an optional peer dependency. Local development uses overrides for `glob` and `minimatch`; compatibility of these forced updates has not been fully verified.
 
 ## License
 
 [MIT](LICENSE). Copyright (c) 2026 cryzolight.
+

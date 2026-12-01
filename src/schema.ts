@@ -7,6 +7,11 @@ export type TaskListData = { title?: string; items: TaskItem[] }
 export type MetricData = { label: string; value: string | number; description?: string; trend: "up" | "down" | "neutral" }
 export type NoticeData = { title: string; message: string; kind: "info" | "warning" | "error" }
 export type ComparisonData = { label: string; before: string | number; after: string | number }
+export type BarChartItem = { label: string; value: number }
+export type BarChartData = { title?: string; items: BarChartItem[]; max?: number; unit?: string }
+export type ValidationStatus = "passed" | "warning" | "failed"
+export type ValidationItem = { label: string; status: ValidationStatus; message?: string }
+export type ValidationData = { title?: string; status: ValidationStatus; message?: string; items?: ValidationItem[] }
 
 function text(value: unknown, required = true): string | undefined {
   if (typeof value !== "string" || (required && value.length === 0)) return undefined
@@ -88,6 +93,41 @@ export function parseNotice(code: string): NoticeData | undefined {
   if (!title || !message || (kind !== "info" && kind !== "warning" && kind !== "error")) return undefined
   return { title, message, kind }
 }
+
+function list(value: unknown): unknown[] | undefined {
+  return Array.isArray(value) && value.length <= 100 ? value : undefined
+}
+
+function valueText(value: unknown): string | number | undefined {
+  return typeof value === "string" ? text(value) : finite(value) ? value : undefined
+}
+
+export function parseBarChart(code: string): BarChartData | undefined {
+  const input = parseJson(code)
+  if (!input || typeof input !== "object" || Array.isArray(input)) return undefined
+  const source = input as Record<string, unknown>, raw = list(source.items)
+  if (!raw) return undefined
+  const items = raw.map((item) => { if (!item || typeof item !== "object") return undefined; const value = item as Record<string, unknown>; const label = text(value.label); return label && finite(value.value) && value.value >= 0 ? { label, value: value.value } : undefined })
+  const requestedMax = source.max === undefined ? undefined : source.max
+  const title = source.title === undefined ? undefined : text(source.title, false)
+  const unit = source.unit === undefined ? undefined : text(source.unit, false)
+  const hasPercentUnit = unit === "%"
+  const max = requestedMax === undefined ? (hasPercentUnit ? 100 : undefined) : requestedMax
+  return items.every(Boolean) && (requestedMax === undefined || (finite(requestedMax) && requestedMax > 0 && items.every((item) => item !== undefined && item.value <= requestedMax))) && (!hasPercentUnit || (requestedMax !== undefined || items.every((item) => item !== undefined && item.value <= 100))) && (source.title === undefined || title !== undefined) && (source.unit === undefined || unit !== undefined) ? { title, items: items as BarChartItem[], max: max as number | undefined, unit } : undefined
+}
+
+export function parseValidation(code: string): ValidationData | undefined {
+  const input = parseJson(code)
+  if (!input || typeof input !== "object" || Array.isArray(input)) return undefined
+  const source = input as Record<string, unknown>, title = source.title === undefined ? undefined : text(source.title, false), message = source.message === undefined ? undefined : text(source.message, false)
+  const validStatus = (status: unknown): status is ValidationStatus => status === "passed" || status === "warning" || status === "failed"
+  if (!validStatus(source.status) || (source.title !== undefined && title === undefined) || (source.message !== undefined && message === undefined)) return undefined
+  if (source.items === undefined) return { title, status: source.status, message }
+  const raw = list(source.items); if (!raw) return undefined
+  const items = raw.map((item) => { if (!item || typeof item !== "object") return undefined; const value = item as Record<string, unknown>; const label = text(value.label), itemMessage = value.message === undefined ? undefined : text(value.message, false); return label && validStatus(value.status) && (value.message === undefined || itemMessage !== undefined) ? { label, status: value.status, message: itemMessage } : undefined })
+  return items.every(Boolean) ? { title, status: source.status, message, items: items as ValidationItem[] } : undefined
+}
+
 
 export function parseComparison(code: string): ComparisonData | undefined {
   const input = parseJson(code)

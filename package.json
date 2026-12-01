@@ -1,13 +1,19 @@
 {
   "name": "opencode-inline-ui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "license": "MIT",
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
     "./gui-experimental": "./dist/gui-experimental.cjs"
   },
-  "files": ["src", "dist/gui-experimental.cjs", "docs/images", "README.md", "README.ru.md"],
+  "files": [
+    "src",
+    "dist/gui-experimental.cjs",
+    "docs/images",
+    "README.md",
+    "README.ru.md"
+  ],
   "scripts": {
     "build": "vite build",
     "build:watch": "vite build --watch",
@@ -18,7 +24,9 @@
     "@opencode/plugin": "2.4.3"
   },
   "peerDependenciesMeta": {
-    "@opencode/plugin": { "optional": true }
+    "@opencode/plugin": {
+      "optional": true
+    }
   },
   "overrides": {
     "glob": "13.0.7",
