@@ -14,32 +14,90 @@
 
 ## Форматы
 
-```progress
-{"label":"Интерфейс","value":72,"max":100}
-```
+На скриншотах показан английский интерфейс. Если язык OpenCode установлен на русский, встроенные подписи карточек будут на русском. Текст, написанный моделью, не переводится автоматически.
+
+![progress example](docs/images/1.png)
 
 ```progress
-{"items":[{"label":"Авторизация","value":100},{"label":"Тесты","value":35}]}
+{
+  "label": "Интерфейс",
+  "value": 72,
+  "max": 100
+}
 ```
+
+![progress example](docs/images/2.png)
+
+```progress
+{
+  "items": [
+    {
+      "label": "Авторизация",
+      "value": 100
+    },
+    {
+      "label": "Тесты",
+      "value": 35
+    }
+  ]
+}
+```
+
+![task-list example](docs/images/3.png)
 
 ```task-list
-{"title":"Задачи","items":[{"label":"Разработка","status":"done"},{"label":"Тесты","status":"in_progress"},{"label":"Публикация","status":"pending"}]}
+{
+  "title": "Задачи",
+  "items": [
+    {
+      "label": "Разработка",
+      "status": "done"
+    },
+    {
+      "label": "Тесты",
+      "status": "in_progress"
+    },
+    {
+      "label": "Публикация",
+      "status": "pending"
+    }
+  ]
+}
 ```
 
 Состояния задач: `done`, `in_progress`, `pending`. Прежний формат `done: true` или `done: false` также поддерживается. Если указаны оба поля, они не должны противоречить друг другу. Счётчик и шкала рассчитываются автоматически; список не интерактивен.
 
+![metric example](docs/images/4.png)
+
 ```metric
-{"label":"Готовность","value":"72%","description":"Средний прогресс","trend":"up"}
+{
+  "label": "Готовность",
+  "value": "72%",
+  "description": "Средний прогресс",
+  "trend": "up"
+}
 ```
 
+![notice example](docs/images/5.png)
+
 ```notice
-{"title":"Нужен перезапуск","message":"Перезапустите приложение, чтобы применить изменения.","kind":"info"}
+{
+  "title": "Нужен перезапуск",
+  "message": "Перезапустите приложение, чтобы применить изменения.",
+  "kind": "info"
+}
 ```
 
 Для `kind` доступны `info` (по умолчанию), `warning` и `error`.
 
+![comparison example](docs/images/6.png)
+
 ```comparison
-{"label":"Время сборки","before":"12 с","after":"8 с"}
+{
+  "label": "Время сборки",
+  "before": "12 с",
+  "after": "8 с"
+}
 ```
 
 В сравнении значения `before` и `after` могут быть строками или числами.

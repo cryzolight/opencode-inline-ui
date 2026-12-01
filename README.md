@@ -14,32 +14,88 @@ Card labels follow the OpenCode interface language. English and Russian are supp
 
 ## Formats
 
-```progress
-{"label":"Interface","value":72,"max":100}
-```
+![progress example](docs/images/1.png)
 
 ```progress
-{"items":[{"label":"Authentication","value":100},{"label":"Tests","value":35}]}
+{
+  "label": "Interface",
+  "value": 72,
+  "max": 100
+}
 ```
+
+![progress example](docs/images/2.png)
+
+```progress
+{
+  "items": [
+    {
+      "label": "Authentication",
+      "value": 100
+    },
+    {
+      "label": "Tests",
+      "value": 35
+    }
+  ]
+}
+```
+
+![task-list example](docs/images/3.png)
 
 ```task-list
-{"title":"Tasks","items":[{"label":"Development","status":"done"},{"label":"Tests","status":"in_progress"},{"label":"Release","status":"pending"}]}
+{
+  "title": "Tasks",
+  "items": [
+    {
+      "label": "Development",
+      "status": "done"
+    },
+    {
+      "label": "Tests",
+      "status": "in_progress"
+    },
+    {
+      "label": "Release",
+      "status": "pending"
+    }
+  ]
+}
 ```
 
 Task statuses are `done`, `in_progress`, and `pending`. The older `done: true` and `done: false` format is also supported. If both fields are present, they must not contradict each other. The counter and progress bar are calculated automatically; the list is not interactive.
 
+![metric example](docs/images/4.png)
+
 ```metric
-{"label":"Readiness","value":"72%","description":"Average progress","trend":"up"}
+{
+  "label": "Readiness",
+  "value": "72%",
+  "description": "Average progress",
+  "trend": "up"
+}
 ```
 
+![notice example](docs/images/5.png)
+
 ```notice
-{"title":"Restart needed","message":"Restart the application to apply changes.","kind":"info"}
+{
+  "title": "Restart needed",
+  "message": "Restart the application to apply changes.",
+  "kind": "info"
+}
 ```
 
 Available `kind` values are `info` (the default), `warning`, and `error`.
 
+![comparison example](docs/images/6.png)
+
 ```comparison
-{"label":"Build time","before":"12 s","after":"8 s"}
+{
+  "label": "Build time",
+  "before": "12 s",
+  "after": "8 s"
+}
 ```
 
 The `before` and `after` values can be strings or numbers.

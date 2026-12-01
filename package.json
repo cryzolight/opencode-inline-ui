@@ -7,7 +7,7 @@
     ".": "./src/index.ts",
     "./gui-experimental": "./dist/gui-experimental.cjs"
   },
-  "files": ["src", "dist/gui-experimental.cjs", "README.md", "README.ru.md"],
+  "files": ["src", "dist/gui-experimental.cjs", "docs/images", "README.md", "README.ru.md"],
   "scripts": {
     "build": "vite build",
     "build:watch": "vite build --watch",
